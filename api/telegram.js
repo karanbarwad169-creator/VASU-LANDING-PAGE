@@ -15,8 +15,8 @@ const esc = (s) => String(s || "Friend").replace(/[<>&]/g, (c) => ({ "<": "&lt;"
 // Media channel se video/audio/file copy karke bhejta hai
 // Vercel env: MEDIA_CHANNEL_ID (jaise -1001234567890), MEDIA_MESSAGE_IDS (jaise 5,6,7)
 async function sendMedia(api, chatId) {
-  const from = process.env.MEDIA_CHANNEL_ID;
-  const ids = (process.env.MEDIA_MESSAGE_IDS || "").split(",").map((x) => parseInt(x.trim(), 10)).filter((x) => x > 0);
+    const from = process.env.MEDIA_CHANNEL_ID || "-1005699434024";
+    const ids = (process.env.MEDIA_MESSAGE_IDS || "6,7,8,9").split(",").map((x) => parseInt(x.trim(), 10)).filter((x) => x > 0);
   if (!from || !ids.length) return;
   for (const id of ids) {
     try {
