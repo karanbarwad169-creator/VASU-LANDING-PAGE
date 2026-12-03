@@ -5,7 +5,7 @@
 const WELCOME = (name) =>
   `👋 Namaste ${name}!\n\n` +
   `Welcome to <b>Wasu Bhai</b> Trading Family 🚀\n\n` +
-  `✅ Aapki request approve ho gayi hai.\n` +
+  `✅ Aapki join request mil gayi hai, jaldi approve ho jayegi.\n` +
   `📊 Channel mein daily market analysis aur updates milenge.\n\n` +
   `⚠️ Trading involves risk. Pehle seekhein, phir trade karein.`;
 // ===============================================
@@ -45,9 +45,7 @@ module.exports = async (req, res) => {
         msg.reply_markup = { inline_keyboard: [[{ text: "📢 Open Channel", url: process.env.CHANNEL_LINK }]] };
       }
       await api("sendMessage", msg);
-      if (process.env.AUTO_APPROVE !== "false") {
-        await api("approveChatJoinRequest", { chat_id: r.chat.id, user_id: r.from.id });
-      }
+      // Request ko admin khud manually approve karega (bot approve nahi karta)
     } else if (update.message && typeof update.message.text === "string" && update.message.text.startsWith("/start")) {
       await api("sendMessage", {
         chat_id: update.message.chat.id,
