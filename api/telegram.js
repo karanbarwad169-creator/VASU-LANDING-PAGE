@@ -12,6 +12,22 @@ const WELCOME = (name) =>
 
 const esc = (s) => String(s || "Friend").replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" }[c]));
 
+// Media channel se video/audio/file copy karke bhejta hai
+// Vercel env: MEDIA_CHANNEL_ID (jaise -1001234567890), MEDIA_MESSAGE_IDS (jaise 5,6,7)
+async function sendMedia(api, chatId) {
+  const from = process.env.MEDIA_CHANNEL_ID;
+  const ids = (process.env.MEDIA_MESSAGE_IDS || "").split(",").map((x) => parseInt(x.trim(), 10)).filter((x) => x > 0);
+  if (!from || !ids.length) return;
+  for (const id of ids) {
+    try {
+      const r = await api("copyMessage", { chat_id: chatId, from_chat_id: from, message_id: id });
+      if (!r.ok) console.error("copyMessage failed", id, r.description);
+    } catch (e) {
+      console.error(e);
+    }
+  }
+}
+
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
     res.status(200).send("Bot is running");
@@ -45,6 +61,7 @@ module.exports = async (req, res) => {
         msg.reply_markup = { inline_keyboard: [[{ text: "📢 Open Channel", url: process.env.CHANNEL_LINK }]] };
       }
       await api("sendMessage", msg);
+      await sendMedia(api, msg.chat_id);
       // Request ko admin khud manually approve karega (bot approve nahi karta)
     } else if (update.message && typeof update.message.text === "string" && update.message.text.startsWith("/start")) {
       await api("sendMessage", {
