@@ -54,7 +54,7 @@ fbq('init','1825882061796106');
   function eid(p){return p+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,10);}
   window.wbTrack=function(name){
     var id=eid(name);
-    try{fbq('track',name,{},{eventID:id});}catch(e){}
+    try{fbq('track',name,{},{eventID:id,transport:'beacon'});}catch(e){}
     try{fetch('/api/capi',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},
       body:JSON.stringify({event_name:name,event_id:id,url:location.href,fbp:ck('_fbp'),fbc:fbc()})});}catch(e){}
   };
@@ -88,7 +88,7 @@ fbq('init','1825882061796106');
     if(done)return;done=true;
     if(window.wbTrack)wbTrack("Lead");
     document.getElementById("cd").textContent="Opening Telegram…";
-    setTimeout(function(){window.location.href=url;},400);
+    setTimeout(function(){window.location.href=url;},1200);
   });
 })();
 </script>
