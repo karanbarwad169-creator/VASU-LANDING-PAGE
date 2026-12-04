@@ -85,10 +85,11 @@ fbq('init','1825882061796106');
   var url="https://t.me/+iOOmvFa5OEM0YTQ1",done=false;
   document.getElementById("joinBtn").addEventListener("click",function(e){
     e.preventDefault();
-    if(done)return;done=true;
+    if(done){try{window.open(url,"_blank")||(window.location.href=url);}catch(err){window.location.href=url;}return;}done=true;
     if(window.wbTrack)wbTrack("Lead");
     document.getElementById("cd").textContent="Opening Telegram…";
-    setTimeout(function(){window.location.href=url;},1200);
+    var w=null;try{w=window.open(url,"_blank");}catch(err){}
+    if(!w){setTimeout(function(){window.location.href=url;},1500);}
   });
 })();
 </script>
