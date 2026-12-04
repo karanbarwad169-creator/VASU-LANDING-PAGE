@@ -54,7 +54,8 @@ module.exports = async (req, res) => {
       body: JSON.stringify(payload),
     });
     const j = await r.json();
-    if (!r.ok) console.error("CAPI error", JSON.stringify(j));
+    if (!r.ok) console.error("CAPI error", b.event_name, JSON.stringify(j));
+    else console.log("CAPI ok", b.event_name, "received:", j.events_received);
     res.status(200).json({ ok: r.ok, result: j });
   } catch (err) {
     console.error(err);
