@@ -1,1 +1,95 @@
-
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wasu Bhai | Join Telegram</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;900&family=Kaushan+Script&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{font-family:Montserrat,system-ui,sans-serif;color:#f6efe2;background:#0b0705;
+ background-image:radial-gradient(ellipse 70% 45% at 50% 0%,rgba(255,170,0,.35),transparent 70%),radial-gradient(ellipse 60% 40% at 50% 100%,rgba(220,30,30,.18),transparent 70%);
+ display:flex;align-items:center;justify-content:center;padding:24px;min-height:100vh;overflow-x:hidden}
+.card{position:relative;width:100%;max-width:420px;padding:44px 28px 36px;border-radius:28px;text-align:center;
+ background:linear-gradient(180deg,rgba(30,20,10,.92),rgba(16,10,7,.95));border:1px solid rgba(255,190,40,.22);
+ box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 60px rgba(255,170,0,.08) inset;animation:rise .8s ease both}
+.card:before{content:"";position:absolute;top:0;left:15%;right:15%;height:2px;background:linear-gradient(90deg,transparent,#ffc61a,#ff3b2f,transparent)}
+.logo{width:150px;height:150px;margin:0 auto;border-radius:50%;padding:4px;
+ background:conic-gradient(#ffd23f,#ff8a00,#ff2d2d,#ffd23f);box-shadow:0 0 40px rgba(255,170,0,.45);animation:glow 3s ease-in-out infinite}
+.logo img{width:100%;height:100%;border-radius:50%;object-fit:cover;border:4px solid #120b07;display:block}
+.badge{display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:7px 18px;border:1px solid rgba(255,190,40,.55);border-radius:999px;
+ color:#ffc61a;font-weight:700;font-size:13px;letter-spacing:.22em}
+.badge svg{width:15px;height:15px;fill:#ffc61a}
+h1{margin-top:16px;font-family:"Kaushan Script",cursive;font-weight:400;font-size:54px;line-height:1.05;
+ background:linear-gradient(180deg,#fff3b0,#ffcc1a 55%,#ff9d00);-webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 3px 10px rgba(255,170,0,.35))}
+.bar{width:90px;height:4px;margin:16px auto 0;border-radius:4px;background:linear-gradient(90deg,#ff2d2d,#ffc61a)}
+.tag{margin-top:18px;font-size:17px;color:#d9cfc0}
+.tag b{color:#ffc61a}
+.chips{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:rgba(255,198,26,.08);border:1px solid rgba(255,198,26,.2);font-size:12.5px;font-weight:600;color:#f1e6cf}
+.chip i{width:16px;height:16px;border-radius:50%;background:#ffc61a;display:grid;place-items:center;font-style:normal;color:#1a1005;font-size:11px;font-weight:900}
+.btn{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:28px;padding:20px;border-radius:999px;text-decoration:none;
+ font-weight:900;font-size:19px;letter-spacing:.12em;color:#fff;background:linear-gradient(90deg,#ff2d2d,#ff7a00 55%,#ffb000);
+ box-shadow:0 12px 34px rgba(255,90,0,.45);position:relative;overflow:hidden;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn:after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:shine 2.6s infinite}
+.btn svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2;stroke-linejoin:round}
+.hint{margin-top:14px;font-size:13px;color:#a8998a}
+.hint b{color:#ffc61a;font-size:15px}
+.foot{margin-top:26px;font-size:10.5px;color:#7a6d60;line-height:1.5}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+@keyframes glow{50%{box-shadow:0 0 65px rgba(255,140,0,.7)}}
+@keyframes shine{to{left:130%}}
+</style><!-- Meta Pixel + Conversions API -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
+(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init','1198531865949028');
+(function(){
+  function ck(n){var m=document.cookie.match('(?:^|; )'+n+'=([^;]*)');return m?decodeURIComponent(m[1]):'';}
+  function fbc(){var c=ck('_fbc');if(c)return c;var id=new URLSearchParams(location.search).get('fbclid');return id?'fb.1.'+Date.now()+'.'+id:'';}
+  function eid(p){return p+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,10);}
+  window.wbTrack=function(name){
+    var id=eid(name);
+    try{fbq('track',name,{},{eventID:id});}catch(e){}
+    try{fetch('/api/capi',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({event_name:name,event_id:id,url:location.href,fbp:ck('_fbp'),fbc:fbc()})});}catch(e){}
+  };
+  wbTrack('PageView');
+})();
+</script>
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=1198531865949028&ev=PageView&noscript=1"/></noscript>
+</head>
+<body>
+<main class="card">
+ <div class="logo"><img src="logo.jpg" alt="Wasu Bhai"></div>
+ <div class="badge"><svg viewBox="0 0 24 24"><path d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.3L5.5 21l2-7.5L2 9h7z"/></svg>BEST CHANNEL</div>
+ <h1>Wasu Bhai</h1>
+ <div class="bar"></div>
+ <p class="tag">Enter the guild. <b>Premium trade analysis</b> awaits.</p>
+ <div class="chips">
+  <span class="chip"><i>&#10003;</i>Smart Trading</span>
+  <span class="chip"><i>&#10003;</i>Pro Strategy</span>
+  <span class="chip"><i>&#10003;</i>Daily Updates</span>
+ </div>
+ <a class="btn" id="joinBtn" href="https://t.me/+iOOmvFa5OEM0YTQ1" target="_blank" rel="noopener">JOIN TELEGRAM
+  <svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></a>
+ <p class="hint" id="cd">Tap to open Telegram and join instantly</p>
+ <p class="foot">Trading involves risk. Content is for education only, not financial advice.</p>
+</main>
+<script>
+(function(){
+  var url="https://t.me/+iOOmvFa5OEM0YTQ1",done=false;
+  document.getElementById("joinBtn").addEventListener("click",function(e){
+    e.preventDefault();
+    if(done)return;done=true;
+    if(window.wbTrack)wbTrack("Lead");
+    document.getElementById("cd").textContent="Opening Telegram…";
+    setTimeout(function(){window.location.href=url;},400);
+  });
+})();
+</script>
+</body></html>
