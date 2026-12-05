@@ -5,6 +5,8 @@
 const PIXEL_ID = process.env.META_PIXEL_ID || "1825882061796106";
 const API_VERSION = process.env.META_API_VERSION || "v23.0";
 const ALLOWED = ["PageView", "Lead"];
+const crypto = require("crypto");
+const sha256 = (v) => crypto.createHash("sha256").update(String(v).trim().toLowerCase()).digest("hex");
 
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
@@ -27,11 +29,12 @@ module.exports = async (req, res) => {
     return;
   }
 
-  const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || undefined;
-  const user_data = {
-    client_ip_address: ip,
-    client_user_agent: req.headers["user-agent"],
-  };
+  const ip = String(req.headers["x-vercel-forwarded-for"] || req.headers["x-real-ip"] || req.headers["x-forwarded-for"] || "").split(",")[0].trim() || undefined;
+  const ua = req.headers["user-agent"] || undefined;
+  const user_data = {};
+  if (ip) user_data.client_ip_address = ip;
+  if (ua) user_data.client_user_agent = ua;
+  if (b.vid) user_data.external_id = [sha256(b.vid)];
   if (b.fbp) user_data.fbp = String(b.fbp);
   if (b.fbc) user_data.fbc = String(b.fbc);
 
@@ -55,7 +58,7 @@ module.exports = async (req, res) => {
     });
     const j = await r.json();
     if (!r.ok) console.error("CAPI error", b.event_name, JSON.stringify(j));
-    else console.log("CAPI ok", b.event_name, "received:", j.events_received, "mode:", payload.test_event_code ? "TEST " + payload.test_event_code : "LIVE", "trace:", j.fbtrace_id);
+    else console.log("CAPI ok", b.event_name, "keys:", Object.keys(user_data).join(","), "received:", j.events_received, "mode:", payload.test_event_code ? "TEST " + payload.test_event_code : "LIVE", "trace:", j.fbtrace_id);
     res.status(200).json({ ok: r.ok, result: j });
   } catch (err) {
     console.error(err);

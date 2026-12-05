@@ -52,11 +52,12 @@ fbq('init','1825882061796106');
   function ck(n){var m=document.cookie.match('(?:^|; )'+n+'=([^;]*)');return m?decodeURIComponent(m[1]):'';}
   function fbc(){var c=ck('_fbc');if(c)return c;var id=new URLSearchParams(location.search).get('fbclid');return id?'fb.1.'+Date.now()+'.'+id:'';}
   function eid(p){return p+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,10);}
+  function vid(){var v=ck('wb_vid');if(!v){v='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,12);try{document.cookie='wb_vid='+v+';path=/;max-age=63072000;SameSite=Lax';}catch(e){}}return v;}
   window.wbTrack=function(name){
     var id=eid(name);
     try{fbq('track',name,{},{eventID:id});}catch(e){}
     try{fetch('/api/capi',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({event_name:name,event_id:id,url:location.href,fbp:ck('_fbp'),fbc:fbc()})});}catch(e){}
+      body:JSON.stringify({event_name:name,event_id:id,url:location.href,fbp:ck('_fbp'),fbc:fbc(),vid:vid()})});}catch(e){}
   };
   wbTrack('PageView');
 })();
