@@ -2,7 +2,7 @@
 // File path in GitHub repo: api/capi.js
 // Vercel env: META_CAPI_TOKEN (zaroori), META_TEST_EVENT_CODE (sirf testing ke liye, optional)
 
-const PIXEL_ID = process.env.META_PIXEL_ID || "1825882061796106";
+const PIXEL_ID = process.env.META_PIXEL_ID || "3124124497792094";
 const API_VERSION = process.env.META_API_VERSION || "v23.0";
 const ALLOWED = ["PageView", "Lead"];
 const crypto = require("crypto");
