@@ -1,0 +1,7 @@
+# >100 MB (GitHub limit) - re-download with Scripts/fetch_assets.py
+Assets/Textures/stars_nasa_svs_starmap_2020_8k.exr
+# raw rendered frames (the assembled MP4s are committed instead)
+Preview_Renders/*/
+Final_Renders/*/
+*.blend1
+__pycache__/
