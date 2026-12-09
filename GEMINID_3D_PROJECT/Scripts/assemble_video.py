@@ -106,7 +106,7 @@ def main():
     ap.add_argument("--voiceover")
     ap.add_argument("--subtitles")
     ap.add_argument("--music", default=os.path.join(ROOT, "Assets", "Audio", "music_ambient.wav"))
-    ap.add_argument("--music-db", type=float, default=-20)
+    ap.add_argument("--music-db", type=float, default=-5)
     ap.add_argument("--out", default=os.path.join(ROOT, "Final_Renders", "Geminids_2026_Reel.mp4"))
     a = ap.parse_args()
 
@@ -185,7 +185,7 @@ def main():
             mix.append(f"[{k}]")
     af.append(f"[{music_i}:a]atrim=0:{total:.3f},volume={a.music_db}dB,afade=t=out:st={total - 2:.3f}:d=2[mus]")
     if a.voiceover:
-        af.append("[mus][vkey]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[musd]")
+        af.append("[mus][vkey]sidechaincompress=threshold=0.1:ratio=2:attack=30:release=500[musd]")
         mix.append("[musd]")
     else:
         mix.append("[mus]")
