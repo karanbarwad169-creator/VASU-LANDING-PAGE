@@ -1,0 +1,6 @@
+
+# User raw footage/voice: kept local, not pushed
+GEMINID_3D_PROJECT/Assets/Footage/*.MOV
+GEMINID_3D_PROJECT/Assets/Footage/*.mov
+GEMINID_3D_PROJECT/Assets/Audio/voiceover.wav
+GEMINID_3D_PROJECT/Preview_Renders/Geminids_preview_with_facecam.mp4
