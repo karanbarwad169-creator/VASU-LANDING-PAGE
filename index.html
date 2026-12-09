@@ -62,6 +62,7 @@ fbq('init','3124124497792094');
     try{fetch('/api/capi',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},
       body:JSON.stringify({event_name:name,event_id:id,url:location.href,fbp:ck('_fbp'),fbc:fbc(),vid:vid()})});}catch(e){}
   };
+  window.wbInfo=function(){return {vid:vid(),fbp:ck('_fbp'),fbc:fbc(),url:location.href};};
   wbTrack('PageView');
 })();
 </script>
@@ -87,24 +88,41 @@ fbq('init','3124124497792094');
 </main>
 <script>
 (function(){
-  var code="iOOmvFa5OEM0YTQ1",web="https://t.me/+"+code,app="tg://join?invite="+code;
-  var done=false,n=5,el=document.getElementById("sec"),cd=document.getElementById("cd");
-  function lead(){if(done)return false;done=true;if(window.wbTrack)wbTrack("Lead");if(cd)cd.textContent="Opening Telegram…";return true;}
-  function go(delay){
-    setTimeout(function(){
-      var left=false;function off(){left=true;}
-      document.addEventListener("visibilitychange",function(){if(document.hidden)off();});
-      window.addEventListener("pagehide",off);window.addEventListener("blur",off);
-      try{window.location.href=app;}catch(e){}
-      setTimeout(function(){if(!left&&!document.hidden){window.location.href=web;}},1600);
-    },delay);
+  var FALLBACK="https://t.me/+iOOmvFa5OEM0YTQ1";
+  var done=false,started=false,n=5,el=document.getElementById("sec"),cd=document.getElementById("cd");
+  function lead(){if(done)return;done=true;if(window.wbTrack)wbTrack("Lead");if(cd)cd.textContent="Opening Telegram…";}
+  function getLink(){
+    return new Promise(function(resolve){
+      var fin=false;function end(l){if(!fin){fin=true;resolve(l||FALLBACK);}}
+      setTimeout(function(){end(FALLBACK);},2500);
+      try{
+        var info=window.wbInfo?window.wbInfo():{};
+        fetch("/api/join",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(info)})
+          .then(function(r){return r.json();}).then(function(j){end(j&&j.link);}).catch(function(){end(FALLBACK);});
+      }catch(e){end(FALLBACK);}
+    });
   }
-  document.getElementById("joinBtn").addEventListener("click",function(e){
-    e.preventDefault();clearInterval(t);go(lead()?700:0);
-  });
+  function open(link){
+    var code=(link.split("+")[1]||"").split("?")[0];
+    var app=code?"tg://join?invite="+code:link,left=false;
+    function off(){left=true;}
+    document.addEventListener("visibilitychange",function(){if(document.hidden)off();});
+    window.addEventListener("pagehide",off);window.addEventListener("blur",off);
+    try{window.location.href=app;}catch(e){}
+    setTimeout(function(){if(!left&&!document.hidden){window.location.href=link;}},1600);
+  }
+  var linkP=null;
+  function go(){
+    if(started){linkP.then(open);return;}
+    started=true;lead();
+    linkP=getLink();
+    var wait=new Promise(function(r){setTimeout(r,700);});
+    Promise.all([linkP,wait]).then(function(v){open(v[0]);});
+  }
+  document.getElementById("joinBtn").addEventListener("click",function(e){e.preventDefault();clearInterval(t);go();});
   var t=setInterval(function(){
     n--;if(el)el.textContent=Math.max(n,0);
-    if(n<=0){clearInterval(t);go(lead()?700:0);}
+    if(n<=0){clearInterval(t);go();}
   },1000);
 })();
 </script>
