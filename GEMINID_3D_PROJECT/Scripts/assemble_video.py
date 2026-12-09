@@ -106,7 +106,7 @@ def main():
     ap.add_argument("--voiceover")
     ap.add_argument("--subtitles")
     ap.add_argument("--music", default=os.path.join(ROOT, "Assets", "Audio", "music_ambient.wav"))
-    ap.add_argument("--music-db", type=float, default=-5)
+    ap.add_argument("--music-db", type=float, default=-1)
     ap.add_argument("--out", default=os.path.join(ROOT, "Final_Renders", "Geminids_2026_Reel.mp4"))
     a = ap.parse_args()
 

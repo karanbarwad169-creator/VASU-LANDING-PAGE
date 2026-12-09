@@ -84,6 +84,69 @@ def impact(dur=3.0):
     return sub + air
 
 
+def midi(m):
+    return 440.0 * 2 ** ((m - 69) / 12)
+
+
+# i-VI-III-VII in D minor, one chord per bar at 84 BPM
+CHORDS = [[50, 53, 57, 62, 65, 62, 57, 53],   # Dm
+          [46, 50, 53, 58, 62, 58, 53, 50],   # Bb
+          [53, 57, 60, 65, 69, 65, 60, 57],   # F
+          [48, 52, 55, 60, 64, 60, 55, 52]]   # C
+BPM = 84
+
+
+def pluck(f, n):
+    """Soft piano-like pluck: a few decaying harmonics (additive synthesis)."""
+    tt = np.arange(n) / SR
+    env = np.exp(-tt * 3.2) * np.minimum(1, tt / 0.006)
+    x = sum(a * np.sin(2 * np.pi * f * k * tt) * np.exp(-tt * 1.5 * k)
+            for k, a in ((1, 1.0), (2, 0.35), (3, 0.12), (4, 0.05)))
+    return x * env
+
+
+def arpeggio(t):
+    n = len(t)
+    out = np.zeros((n, 2))
+    step = 60.0 / BPM / 2                      # eighth notes
+    note_len = int(1.6 * SR)
+    i, k = 0, 0
+    while True:
+        start = int((2.0 + k * step) * SR)    # enters after 2 s
+        if start >= n - SR:
+            break
+        bar = (k // 8) % len(CHORDS)
+        m = CHORDS[bar][k % 8] + 12
+        seg = pluck(midi(m), min(note_len, n - start)) * (0.16 if k % 8 == 0 else 0.11)
+        pan = 0.5 + 0.3 * np.sin(k * 0.9)
+        out[start:start + len(seg), 0] += seg * (1 - pan)
+        out[start:start + len(seg), 1] += seg * pan
+        k += 1
+    # simple stereo echo for space
+    d = int(step * 1.5 * SR)
+    out[d:, 0] += 0.3 * out[:-d, 1]
+    out[d:, 1] += 0.3 * out[:-d, 0]
+    return out
+
+
+def pulse(t):
+    """Low, soft heartbeat on beats 1 and 3 from 6 s (tension under the meteor scenes)."""
+    n = len(t)
+    out = np.zeros(n)
+    beat = 60.0 / BPM
+    b = 0
+    while True:
+        st = int((6.0 + b * 2 * beat) * SR)
+        if st >= n - SR:
+            break
+        tt = np.arange(int(0.5 * SR)) / SR
+        f = 55 * np.exp(-tt * 6) + 42
+        hit = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt * 9) * 0.35
+        out[st:st + len(hit)] += hit[:n - st]
+        b += 1
+    return np.stack([out, out], axis=1)
+
+
 def ambient(dur=35.0):
     n = int(dur * SR)
     t = np.arange(n) / SR
@@ -98,6 +161,8 @@ def ambient(dur=35.0):
         out[:, 0] += tone * g * (1 - p)
         out[:, 1] += tone * g * p
     # (the filtered-noise "space air" layer was removed: it read as hiss in the mix)
+    out *= 0.7
+    out += arpeggio(t) + pulse(t)
     fade = np.minimum(1, t / 3.0) * np.minimum(1, (dur - t) / 3.0)
     return out * fade[:, None]
 
