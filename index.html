@@ -94,7 +94,7 @@ fbq('init','3124124497792094');
   function getLink(){
     return new Promise(function(resolve){
       var fin=false;function end(l){if(!fin){fin=true;resolve(l||FALLBACK);}}
-      setTimeout(function(){end(FALLBACK);},2500);
+      setTimeout(function(){end(FALLBACK);},9000);
       try{
         var info=window.wbInfo?window.wbInfo():{};
         fetch("/api/join",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(info)})
@@ -112,12 +112,17 @@ fbq('init','3124124497792094');
     setTimeout(function(){if(!left&&!document.hidden){window.location.href=link;}},1600);
   }
   var linkP=null;
+  function ensure(){if(!linkP)linkP=getLink();return linkP;}
+  setTimeout(ensure,1500);
+  function ready(){
+    var cap=new Promise(function(r){setTimeout(function(){r(FALLBACK);},4000);});
+    return Promise.race([ensure(),cap]);
+  }
   function go(){
-    if(started){linkP.then(open);return;}
+    if(started){ready().then(open);return;}
     started=true;lead();
-    linkP=getLink();
     var wait=new Promise(function(r){setTimeout(r,700);});
-    Promise.all([linkP,wait]).then(function(v){open(v[0]);});
+    Promise.all([ready(),wait]).then(function(v){open(v[0]);});
   }
   document.getElementById("joinBtn").addEventListener("click",function(e){e.preventDefault();clearInterval(t);go();});
   var t=setInterval(function(){

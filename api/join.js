@@ -32,12 +32,14 @@ module.exports = async (req, res) => {
     if (!r.ok) { console.error("invite link failed", r.description); res.status(200).json({ link: FALLBACK, tracked: false }); return; }
 
     const ip = String(req.headers["x-vercel-forwarded-for"] || req.headers["x-real-ip"] || req.headers["x-forwarded-for"] || "").split(",")[0].trim();
-    await saveJSON(`v/${vid}.json`, {
-      vid, ip, ua: req.headers["user-agent"] || "", fbp: b.fbp || "", fbc: b.fbc || "",
-      url: String(b.url || "").slice(0, 500), ts: Date.now(), link: r.result.invite_link,
-    });
     const lcode = String(r.result.invite_link || "").split("+")[1] || "";
-    if (lcode) await saveJSON(`l/${lcode}.json`, { vid });
+    await Promise.all([
+      saveJSON(`v/${vid}.json`, {
+        vid, ip, ua: req.headers["user-agent"] || "", fbp: b.fbp || "", fbc: b.fbc || "",
+        url: String(b.url || "").slice(0, 500), ts: Date.now(), link: r.result.invite_link,
+      }),
+      lcode ? saveJSON(`l/${lcode}.json`, { vid }) : Promise.resolve(),
+    ]);
     console.log("JOINLINK created", vid);
     res.status(200).json({ link: r.result.invite_link, tracked: true });
   } catch (err) {
