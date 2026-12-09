@@ -36,6 +36,8 @@ module.exports = async (req, res) => {
       vid, ip, ua: req.headers["user-agent"] || "", fbp: b.fbp || "", fbc: b.fbc || "",
       url: String(b.url || "").slice(0, 500), ts: Date.now(), link: r.result.invite_link,
     });
+    const lcode = String(r.result.invite_link || "").split("+")[1] || "";
+    if (lcode) await saveJSON(`l/${lcode}.json`, { vid });
     console.log("JOINLINK created", vid);
     res.status(200).json({ link: r.result.invite_link, tracked: true });
   } catch (err) {

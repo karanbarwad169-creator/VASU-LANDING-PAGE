@@ -34,9 +34,14 @@ async function trackJoin(r) {
   try {
     const cfg = await store.loadJSON("cfg/channel.json");
     if (!cfg || String(cfg.id) !== String(r.chat.id)) await store.saveJSON("cfg/channel.json", { id: r.chat.id, title: r.chat.title || "" });
-    const name = (r.invite_link && r.invite_link.name) || "";
-    if (!name.startsWith("w")) { console.log("JOINREQ untracked link", name || "-"); return; }
-    const vid = name.slice(1);
+    const il = r.invite_link || {};
+    console.log("JOINREQ link info", JSON.stringify({ name: il.name || "", link: il.invite_link || "", by_bot: !!(il.creator && il.creator.is_bot) }));
+    let vid = (il.name || "").startsWith("w") ? il.name.slice(1) : "";
+    if (!vid && il.invite_link) {
+      const code = String(il.invite_link).split("+")[1] || "";
+      if (code && !code.includes("…")) { const m = await store.loadJSON(`l/${code}.json`); vid = (m && m.vid) || ""; }
+    }
+    if (!vid) { console.log("JOINREQ untracked"); return; }
     const v = await store.loadJSON(`v/${vid}.json`);
     if (!v) { console.log("JOINREQ no visitor data", vid); return; }
     const out = await store.sendCapi("CompleteRegistration", "join_" + vid, v);
