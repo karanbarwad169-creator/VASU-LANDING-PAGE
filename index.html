@@ -37,6 +37,9 @@ h1{margin-top:16px;font-family:"Kaushan Script",cursive;font-weight:400;font-siz
 .btn svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2;stroke-linejoin:round}
 .hint{margin-top:14px;font-size:13px;color:#a8998a}
 .hint b{color:#ffc61a;font-size:15px}
+.prog{height:4px;margin:12px auto 0;width:70%;border-radius:4px;background:rgba(255,198,26,.15);overflow:hidden}
+.prog span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff2d2d,#ffc61a);animation:fill 5s linear forwards}
+@keyframes fill{to{width:100%}}
 .foot{margin-top:26px;font-size:10.5px;color:#7a6d60;line-height:1.5}
 @keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
 @keyframes glow{50%{box-shadow:0 0 65px rgba(255,140,0,.7)}}
@@ -78,20 +81,24 @@ fbq('init','3124124497792094');
  </div>
  <a class="btn" id="joinBtn" href="https://t.me/+iOOmvFa5OEM0YTQ1" target="_blank" rel="noopener">JOIN TELEGRAM
   <svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></a>
- <p class="hint" id="cd">Tap to open Telegram and join instantly</p>
+ <p class="hint" id="cd">Opening Telegram in <b id="sec">5</b> seconds…</p>
+ <div class="prog"><span></span></div>
  <p class="foot">Trading involves risk. Content is for education only, not financial advice.</p>
 </main>
 <script>
 (function(){
-  var url="https://t.me/+iOOmvFa5OEM0YTQ1",done=false;
+  var url="https://t.me/+iOOmvFa5OEM0YTQ1",done=false,n=5,el=document.getElementById("sec"),cd=document.getElementById("cd");
+  function lead(){if(done)return false;done=true;if(window.wbTrack)wbTrack("Lead");if(cd)cd.textContent="Opening Telegram…";return true;}
   document.getElementById("joinBtn").addEventListener("click",function(e){
-    e.preventDefault();
-    if(done){try{window.open(url,"_blank")||(window.location.href=url);}catch(err){window.location.href=url;}return;}done=true;
-    if(window.wbTrack)wbTrack("Lead");
-    document.getElementById("cd").textContent="Opening Telegram…";
+    e.preventDefault();clearInterval(t);
+    var first=lead();
     var w=null;try{w=window.open(url,"_blank");}catch(err){}
-    if(!w){setTimeout(function(){window.location.href=url;},1500);}
+    if(!w){setTimeout(function(){window.location.href=url;},first?1200:0);}
   });
+  var t=setInterval(function(){
+    n--;if(el)el.textContent=Math.max(n,0);
+    if(n<=0){clearInterval(t);var first=lead();setTimeout(function(){window.location.href=url;},first?1200:0);}
+  },1000);
 })();
 </script>
 </body></html>
