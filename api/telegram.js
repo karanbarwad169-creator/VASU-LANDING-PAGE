@@ -5,7 +5,7 @@
 const WELCOME = (name) =>
   `👋 Namaste ${name}!\n\n` +
   `Welcome to <b>Wasu Bhai</b> Trading Family 🚀\n\n` +
-  `✅ Aapki join request approve ho gayi hai. Channel mein swagat hai!\n` +
+  `✅ Aapki join request mil gayi hai, jaldi approve ho jayegi.\n` +
   `📊 Channel mein daily market analysis aur updates milenge.\n\n` +
   `⚠️ Trading involves risk. Pehle seekhein, phir trade karein.`;
 // ===============================================
@@ -62,12 +62,7 @@ module.exports = async (req, res) => {
       }
       await api("sendMessage", msg);
       await sendMedia(api, msg.chat_id);
-      // Request apne aap approve (AUTO_APPROVE=false env se band kar sakte hain)
-      if (process.env.AUTO_APPROVE !== "false") {
-        const ap = await api("approveChatJoinRequest", { chat_id: r.chat.id, user_id: r.from.id });
-        if (!ap.ok) console.error("approve failed", ap.description);
-        else console.log("join approved");
-      }
+      // Request ko admin khud manually approve karega (bot approve nahi karta)
     } else if (update.message && typeof update.message.text === "string" && update.message.text.startsWith("/start")) {
       await api("sendMessage", {
         chat_id: update.message.chat.id,
