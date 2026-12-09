@@ -97,8 +97,7 @@ def ambient(dur=35.0):
         p = 0.5 + 0.35 * np.sin(i * 1.7)
         out[:, 0] += tone * g * (1 - p)
         out[:, 1] += tone * g * p
-    air = bandsweep(n, 800, 1600, 0.5 + 0.5 * np.sin(2 * np.pi * 0.07 * t)) * 0.4
-    out += air[:, None]
+    # (the filtered-noise "space air" layer was removed: it read as hiss in the mix)
     fade = np.minimum(1, t / 3.0) * np.minimum(1, (dur - t) / 3.0)
     return out * fade[:, None]
 

@@ -199,7 +199,7 @@ def main():
         cues.append(("sfx_impact.wav", starts[kinds.index("S5_NightSky")] + 2.0))
     for j, (name, at) in enumerate(cues):
         ms = max(0, int(at * 1000))
-        vol = -9 if "whoosh" in name else -6
+        vol = {"sfx_whoosh.wav": -24, "sfx_meteor_flyby.wav": -18}.get(name, -8)
         af.append(f"[{sfx[name]}:a]volume={vol}dB,adelay={ms}|{ms}[s{j}]")
         mix.append(f"[s{j}]")
     af.append(f"{''.join(mix)}amix=inputs={len(mix)}:normalize=0:duration=longest,"
