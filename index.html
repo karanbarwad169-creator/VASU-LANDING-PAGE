@@ -87,17 +87,24 @@ fbq('init','3124124497792094');
 </main>
 <script>
 (function(){
-  var url="https://t.me/+iOOmvFa5OEM0YTQ1",done=false,n=5,el=document.getElementById("sec"),cd=document.getElementById("cd");
+  var code="iOOmvFa5OEM0YTQ1",web="https://t.me/+"+code,app="tg://join?invite="+code;
+  var done=false,n=5,el=document.getElementById("sec"),cd=document.getElementById("cd");
   function lead(){if(done)return false;done=true;if(window.wbTrack)wbTrack("Lead");if(cd)cd.textContent="Opening Telegram…";return true;}
+  function go(delay){
+    setTimeout(function(){
+      var left=false;function off(){left=true;}
+      document.addEventListener("visibilitychange",function(){if(document.hidden)off();});
+      window.addEventListener("pagehide",off);window.addEventListener("blur",off);
+      try{window.location.href=app;}catch(e){}
+      setTimeout(function(){if(!left&&!document.hidden){window.location.href=web;}},1600);
+    },delay);
+  }
   document.getElementById("joinBtn").addEventListener("click",function(e){
-    e.preventDefault();clearInterval(t);
-    var first=lead();
-    var w=null;try{w=window.open(url,"_blank");}catch(err){}
-    if(!w){setTimeout(function(){window.location.href=url;},first?1200:0);}
+    e.preventDefault();clearInterval(t);go(lead()?700:0);
   });
   var t=setInterval(function(){
     n--;if(el)el.textContent=Math.max(n,0);
-    if(n<=0){clearInterval(t);var first=lead();setTimeout(function(){window.location.href=url;},first?1200:0);}
+    if(n<=0){clearInterval(t);go(lead()?700:0);}
   },1000);
 })();
 </script>
