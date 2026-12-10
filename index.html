@@ -103,13 +103,7 @@ fbq('init','3124124497792094');
     });
   }
   function open(link){
-    var code=(link.split("+")[1]||"").split("?")[0];
-    var app=code?"tg://join?invite="+code:link,left=false;
-    function off(){left=true;}
-    document.addEventListener("visibilitychange",function(){if(document.hidden)off();});
-    window.addEventListener("pagehide",off);window.addEventListener("blur",off);
-    try{window.location.href=app;}catch(e){}
-    setTimeout(function(){if(!left&&!document.hidden){window.location.href=link;}},1600);
+    window.location.href=link||FALLBACK;
   }
   var linkP=null;
   function ensure(){if(!linkP)linkP=getLink();return linkP;}
