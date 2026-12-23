@@ -3,6 +3,8 @@
 // Vercel env: META_CAPI_TOKEN (zaroori), META_TEST_EVENT_CODE (sirf testing ke liye, optional)
 
 const PIXEL_ID = process.env.META_PIXEL_ID || "4672990249640517";
+// DM landing page (/dm) ka alag Pixel - token Vercel env META_CAPI_TOKEN_DM me
+const DM_PIXEL_ID = "1476194537956774";
 const API_VERSION = process.env.META_API_VERSION || "v23.0";
 const ALLOWED = ["PageView", "Lead"];
 const crypto = require("crypto");
@@ -14,15 +16,17 @@ module.exports = async (req, res) => {
     return;
   }
 
-  const token = process.env.META_CAPI_TOKEN;
-  if (!token) {
-    res.status(200).json({ ok: false, error: "META_CAPI_TOKEN missing" });
-    return;
-  }
-
   let b = req.body || {};
   if (typeof b === "string") {
     try { b = JSON.parse(b); } catch (e) { b = {}; }
+  }
+  const isDM = String(b.pixel || "") === DM_PIXEL_ID;
+  const pixelId = isDM ? DM_PIXEL_ID : PIXEL_ID;
+  const token = isDM ? process.env.META_CAPI_TOKEN_DM : process.env.META_CAPI_TOKEN;
+  if (!token) {
+    if (isDM) console.log("CAPI skip (DM pixel token missing)", b.event_name);
+    res.status(200).json({ ok: false, error: "token missing" });
+    return;
   }
   if (!ALLOWED.includes(b.event_name) || !b.event_id) {
     res.status(400).json({ ok: false, error: "bad event" });
@@ -51,14 +55,14 @@ module.exports = async (req, res) => {
   if (process.env.META_TEST_EVENT_CODE) payload.test_event_code = process.env.META_TEST_EVENT_CODE;
 
   try {
-    const r = await fetch(`https://graph.facebook.com/${API_VERSION}/${PIXEL_ID}/events?access_token=${encodeURIComponent(token)}`, {
+    const r = await fetch(`https://graph.facebook.com/${API_VERSION}/${pixelId}/events?access_token=${encodeURIComponent(token)}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
     const j = await r.json();
-    if (!r.ok) console.error("CAPI error", b.event_name, JSON.stringify(j));
-    else console.log("CAPI ok", b.event_name, "keys:", Object.keys(user_data).join(","), "received:", j.events_received, "mode:", payload.test_event_code ? "TEST " + payload.test_event_code : "LIVE", "trace:", j.fbtrace_id);
+    if (!r.ok) console.error("CAPI error", isDM ? "[DM]" : "", b.event_name, JSON.stringify(j));
+    else console.log("CAPI ok", isDM ? "[DM]" : "", b.event_name, "keys:", Object.keys(user_data).join(","), "received:", j.events_received, "mode:", payload.test_event_code ? "TEST " + payload.test_event_code : "LIVE", "trace:", j.fbtrace_id);
     res.status(200).json({ ok: r.ok, result: j });
   } catch (err) {
     console.error(err);
