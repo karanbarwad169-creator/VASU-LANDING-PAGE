@@ -51,8 +51,44 @@ async function trackJoin(r) {
   }
 }
 
+const DM_PIXEL_ID = "1476194537956774";
+
+// Telegram Business: @Onlysureshot01 ko aaye DM me landing page ka code (#ABCDE) mile to Meta ko "Contact" bhejta hai.
+// Bot kuch reply nahi karta, message ka text log nahi hota.
+async function trackDM(m) {
+  try {
+    const txt = String(m.text || m.caption || "");
+    const mm = txt.match(/#([A-Z2-9]{5})(?![A-Za-z0-9])/);
+    if (!mm) return;
+    const code = mm[1];
+    const v = await store.loadJSON(`d/${code}.json`);
+    if (!v) { console.log("DMMSG code not found", code); return; }
+    const token = process.env.META_CAPI_TOKEN_DM;
+    if (!token) { console.log("DMMSG matched", code, "but META_CAPI_TOKEN_DM missing"); return; }
+    const out = await store.sendCapi("Contact", "dm_" + v.vid, v, { pixel: DM_PIXEL_ID, token });
+    console.log("DMMSG tracked", code, "capi:", out.ok ? "ok" : JSON.stringify(out.result));
+  } catch (e) {
+    console.error("trackDM error", e && e.message);
+  }
+}
+
 module.exports = async (req, res) => {
   if (req.method !== "POST") {
+    if (req.query && req.query.setup === "1" && process.env.BOT_TOKEN) {
+      const body = {
+        url: "https://wasu-bhai-landing.vercel.app/api/telegram",
+        allowed_updates: ["message", "chat_join_request", "business_connection", "business_message"],
+      };
+      if (process.env.WEBHOOK_SECRET) body.secret_token = process.env.WEBHOOK_SECRET;
+      const r = await fetch(`https://api.telegram.org/bot${process.env.BOT_TOKEN}/setWebhook`, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+      }).then((x) => x.json()).catch((e) => ({ ok: false, description: e.message }));
+      const info = await fetch(`https://api.telegram.org/bot${process.env.BOT_TOKEN}/getWebhookInfo`).then((x) => x.json()).catch(() => ({}));
+      const me = await fetch(`https://api.telegram.org/bot${process.env.BOT_TOKEN}/getMe`).then((x) => x.json()).catch(() => ({}));
+      const ir = info.result || {};
+      res.status(200).json({ setWebhook: r.ok, desc: r.description, allowed_updates: ir.allowed_updates, pending: ir.pending_update_count, last_error: ir.last_error_message || null, bot: me.result && me.result.username, business_mode: me.result && me.result.can_connect_to_business });
+      return;
+    }
     res.status(200).send("Bot is running");
     return;
   }
@@ -77,7 +113,12 @@ module.exports = async (req, res) => {
   }
 
   try {
-    if (update.chat_join_request) {
+    if (update.business_connection) {
+      const bc = update.business_connection;
+      console.log("BUSINESS connection", bc.is_enabled ? "enabled" : "disabled", "can_reply:", !!(bc.rights ? bc.rights.can_reply : bc.can_reply));
+    } else if (update.business_message) {
+      await trackDM(update.business_message);
+    } else if (update.chat_join_request) {
       const r = update.chat_join_request;
       const msg = { chat_id: r.user_chat_id || r.from.id, text: WELCOME(esc(r.from.first_name)), parse_mode: "HTML" };
       if (process.env.CHANNEL_LINK) {
