@@ -82,8 +82,7 @@ fbq('init','4672990249640517');
  </div>
  <a class="btn" id="joinBtn" href="https://t.me/+iOOmvFa5OEM0YTQ1" target="_blank" rel="noopener">JOIN TELEGRAM
   <svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></a>
- <p class="hint" id="cd">Opening Telegram in <b id="sec">5</b> seconds…</p>
- <div class="prog"><span></span></div>
+ <p class="hint" id="cd">👆 Tap <b>JOIN TELEGRAM</b> to continue</p>
  <p class="foot">Trading involves risk. Content is for education only, not financial advice.</p>
 </main>
 <script>
@@ -119,10 +118,7 @@ fbq('init','4672990249640517');
     Promise.all([ready(),wait]).then(function(v){open(v[0]);});
   }
   document.getElementById("joinBtn").addEventListener("click",function(e){e.preventDefault();clearInterval(t);go();});
-  var t=setInterval(function(){
-    n--;if(el)el.textContent=Math.max(n,0);
-    if(n<=0){clearInterval(t);go();}
-  },1000);
+  var t=null; // auto-redirect band hai (sirf button dabane par Telegram khulega)
 })();
 </script>
 </body></html>
