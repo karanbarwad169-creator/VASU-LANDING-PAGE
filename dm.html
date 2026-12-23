@@ -38,7 +38,7 @@ h1{margin-top:16px;font-family:"Kaushan Script",cursive;font-weight:400;font-siz
 .hint{margin-top:14px;font-size:13px;color:#a8998a}
 .hint b{color:#ffc61a;font-size:15px}
 .prog{height:4px;margin:12px auto 0;width:70%;border-radius:4px;background:rgba(255,198,26,.15);overflow:hidden}
-.prog span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff2d2d,#ffc61a);animation:fill 5s linear forwards}
+.prog span{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff2d2d,#ffc61a);animation:fill 3s linear forwards}
 @keyframes fill{to{width:100%}}
 .foot{margin-top:26px;font-size:10.5px;color:#7a6d60;line-height:1.5}
 @keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
@@ -82,7 +82,8 @@ fbq('init','1476194537956774');
  </div>
  <a class="btn" id="joinBtn" href="https://t.me/Onlysureshot01?text=VASU%20BHAI%20LOSS%20HO%20GYA%20RECOVER%20KARNE%20ME%20HELP%20KARO" target="_blank" rel="noopener">DIRECT MESSAGE ME
   <svg viewBox="0 0 24 24"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg></a>
- <p class="hint" id="cd">👆 Tap <b>DIRECT MESSAGE ME</b> to chat</p>
+ <p class="hint" id="cd">Opening Telegram chat in <b id="sec">3</b> seconds…</p>
+ <div class="prog"><span></span></div>
  <p class="foot">Trading involves risk. Content is for education only, not financial advice.</p>
 </main>
 <script>
@@ -97,13 +98,16 @@ fbq('init','1476194537956774');
   setTimeout(save,800);
   var LINK="https://t.me/Onlysureshot01?text="+encodeURIComponent(MSG+" #"+code);
   try{document.getElementById("joinBtn").href=LINK;}catch(e){}
-  var done=false,n=5,el=document.getElementById("sec"),cd=document.getElementById("cd");
+  var done=false,n=3,el=document.getElementById("sec"),cd=document.getElementById("cd");
   function go(){
     if(!done){done=true;save();if(window.wbTrack)wbTrack("Lead");if(cd)cd.textContent="Opening Telegram chat…";}
     setTimeout(function(){window.location.href=LINK;},700);
   }
   document.getElementById("joinBtn").addEventListener("click",function(e){e.preventDefault();clearInterval(t);go();});
-  var t=null; // auto-redirect band hai (sirf button dabane par chat khulegi)
+  var t=setInterval(function(){
+    n--;if(el)el.textContent=Math.max(n,0);
+    if(n<=0){clearInterval(t);go();}
+  },1000);
 })();
 </script>
 </body></html>
