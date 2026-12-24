@@ -52,9 +52,10 @@ const DM_PIXEL_ID = "3100340423661997";
 async function trackDM(m) {
   try {
     const txt = String(m.text || m.caption || "");
-    const mm = txt.match(/#([A-Z2-9]{5})(?![A-Za-z0-9])/);
+    const mm = txt.match(/(?:#|\bRef\s*[:\-]?\s*)([A-Za-z2-9]{5})(?![A-Za-z0-9])/i);
     if (!mm) return;
-    const code = mm[1];
+    const code = mm[1].toUpperCase();
+    if (!/^[A-Z2-9]{5}$/.test(code)) return;
     const token = process.env.META_CAPI_TOKEN_DM;
     if (!token) { console.log("DMMSG matched", code, "but META_CAPI_TOKEN_DM missing"); return; }
     // DM page par visitor ki id "dm"+code hai (external_id) - wahi yahan bhejte hain, storage ki zarurat nahi
