@@ -30,21 +30,15 @@ async function sendMedia(api, chatId) {
 
 const store = require("../lib/store");
 
+// Join request -> Meta CompleteRegistration. Storage ki zarurat nahi: invite link ke naam me visitor id hai,
+// aur wahi id (external_id) landing page ke PageView/Lead ke saath Meta ko pehle hi ja chuki hai.
 async function trackJoin(r) {
   try {
-    const cfg = await store.loadJSON("cfg/channel.json");
-    if (!cfg || String(cfg.id) !== String(r.chat.id)) await store.saveJSON("cfg/channel.json", { id: r.chat.id, title: r.chat.title || "" });
     const il = r.invite_link || {};
-    console.log("JOINREQ link info", JSON.stringify({ name: il.name || "", link: il.invite_link || "", by_bot: !!(il.creator && il.creator.is_bot) }));
-    let vid = (il.name || "").startsWith("w") ? il.name.slice(1) : "";
-    if (!vid && il.invite_link) {
-      const code = String(il.invite_link).split("+")[1] || "";
-      if (code && !code.includes("…")) { const m = await store.loadJSON(`l/${code}.json`); vid = (m && m.vid) || ""; }
-    }
+    console.log("JOINREQ chat", r.chat && r.chat.id, "link", JSON.stringify({ name: il.name || "", by_bot: !!(il.creator && il.creator.is_bot) }));
+    const vid = (il.name || "").startsWith("w") ? il.name.slice(1).replace(/[^a-z0-9]/gi, "") : "";
     if (!vid) { console.log("JOINREQ untracked"); return; }
-    const v = await store.loadJSON(`v/${vid}.json`);
-    if (!v) { console.log("JOINREQ no visitor data", vid); return; }
-    const out = await store.sendCapi("CompleteRegistration", "join_" + vid, v);
+    const out = await store.sendCapi("CompleteRegistration", "join_" + vid, { vid, url: "https://wasu-bhai-landing.vercel.app/" });
     console.log("JOINREQ tracked", vid, "capi:", out.ok ? "ok" : JSON.stringify(out.result));
   } catch (e) {
     console.error("trackJoin error", e && e.message);
@@ -61,11 +55,10 @@ async function trackDM(m) {
     const mm = txt.match(/#([A-Z2-9]{5})(?![A-Za-z0-9])/);
     if (!mm) return;
     const code = mm[1];
-    const v = await store.loadJSON(`d/${code}.json`);
-    if (!v) { console.log("DMMSG code not found", code); return; }
     const token = process.env.META_CAPI_TOKEN_DM;
     if (!token) { console.log("DMMSG matched", code, "but META_CAPI_TOKEN_DM missing"); return; }
-    const out = await store.sendCapi("Contact", "dm_" + v.vid, v, { pixel: DM_PIXEL_ID, token });
+    // DM page par visitor ki id "dm"+code hai (external_id) - wahi yahan bhejte hain, storage ki zarurat nahi
+    const out = await store.sendCapi("Contact", "dm_" + code, { vid: "dm" + code, url: "https://wasu-bhai-landing.vercel.app/dm" }, { pixel: DM_PIXEL_ID, token });
     console.log("DMMSG tracked", code, "capi:", out.ok ? "ok" : JSON.stringify(out.result));
   } catch (e) {
     console.error("trackDM error", e && e.message);
@@ -86,7 +79,8 @@ module.exports = async (req, res) => {
       const info = await fetch(`https://api.telegram.org/bot${process.env.BOT_TOKEN}/getWebhookInfo`).then((x) => x.json()).catch(() => ({}));
       const me = await fetch(`https://api.telegram.org/bot${process.env.BOT_TOKEN}/getMe`).then((x) => x.json()).catch(() => ({}));
       const ir = info.result || {};
-      res.status(200).json({ setWebhook: r.ok, desc: r.description, allowed_updates: ir.allowed_updates, pending: ir.pending_update_count, last_error: ir.last_error_message || null, bot: me.result && me.result.username, business_mode: me.result && me.result.can_connect_to_business });
+      const ch = await store.loadJSON("cfg/channel.json").catch(() => null);
+      res.status(200).json({ channel: ch && ch.id, channel_env: !!process.env.CHANNEL_ID, setWebhook: r.ok, desc: r.description, allowed_updates: ir.allowed_updates, pending: ir.pending_update_count, last_error: ir.last_error_message || null, bot: me.result && me.result.username, business_mode: me.result && me.result.can_connect_to_business });
       return;
     }
     res.status(200).send("Bot is running");

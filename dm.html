@@ -50,12 +50,14 @@ h1{margin-top:16px;font-family:"Kaushan Script",cursive;font-weight:400;font-siz
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
 n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
 (window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-fbq('init','3100340423661997');
 (function(){
   function ck(n){var m=document.cookie.match('(?:^|; )'+n+'=([^;]*)');return m?decodeURIComponent(m[1]):'';}
   function fbc(){var c=ck('_fbc');if(c)return c;var id=new URLSearchParams(location.search).get('fbclid');return id?'fb.1.'+Date.now()+'.'+id:'';}
   function eid(p){return p+'_'+Date.now()+'_'+Math.random().toString(36).slice(2,10);}
-  function vid(){var v=ck('wb_vid');if(!v){v='v'+Date.now().toString(36)+Math.random().toString(36).slice(2,12);try{document.cookie='wb_vid='+v+';path=/;max-age=63072000;SameSite=Lax';}catch(e){}}return v;}
+  var DMC=ck('wb_dmc');if(!/^[A-Z2-9]{5}$/.test(DMC)){var A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";DMC="";for(var i=0;i<5;i++)DMC+=A.charAt(Math.floor(Math.random()*A.length));try{document.cookie='wb_dmc='+DMC+';path=/;max-age=2592000;SameSite=Lax';}catch(e){}}
+  window.wbDMC=DMC;
+  function vid(){return 'dm'+DMC;}
+  fbq('init','3100340423661997',{external_id:vid()});
   window.wbTrack=function(name){
     var id=eid(name);
     try{fbq('track',name,{},{eventID:id});}catch(e){}
@@ -89,18 +91,12 @@ fbq('init','3100340423661997');
 <script>
 (function(){
   var MSG="VASU BHAI LOSS HO GYA RECOVER KARNE ME HELP KARO";
-  function ck(n){var m=document.cookie.match('(?:^|; )'+n+'=([^;]*)');return m?decodeURIComponent(m[1]):'';}
-  var code=ck('wb_dmc');
-  if(!/^[A-Z2-9]{5}$/.test(code)){var A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";code="";for(var i=0;i<5;i++)code+=A.charAt(Math.floor(Math.random()*A.length));try{document.cookie='wb_dmc='+code+';path=/;max-age=2592000;SameSite=Lax';}catch(e){}}
-  var saved=null;
-  function save(){if(saved)return saved;var info=window.wbInfo?window.wbInfo():{};info.code=code;
-    saved=fetch("/api/dmcode",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json"},body:JSON.stringify(info)}).catch(function(){});return saved;}
-  setTimeout(save,800);
+  var code=window.wbDMC||"";
   var LINK="https://t.me/Onlysureshot01?text="+encodeURIComponent(MSG+" #"+code);
   try{document.getElementById("joinBtn").href=LINK;}catch(e){}
   var done=false,n=3,el=document.getElementById("sec"),cd=document.getElementById("cd");
   function go(){
-    if(!done){done=true;save();if(window.wbTrack)wbTrack("Lead");if(cd)cd.textContent="Opening Telegram chat…";}
+    if(!done){done=true;if(window.wbTrack)wbTrack("Lead");if(cd)cd.textContent="Opening Telegram chat…";}
     setTimeout(function(){window.location.href=LINK;},700);
   }
   document.getElementById("joinBtn").addEventListener("click",function(e){e.preventDefault();clearInterval(t);go();});
