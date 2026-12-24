@@ -4,7 +4,7 @@
 
 const PIXEL_ID = process.env.META_PIXEL_ID || "4672990249640517";
 // DM landing page (/dm) ka alag Pixel - token Vercel env META_CAPI_TOKEN_DM me
-const DM_PIXEL_ID = "3100340423661997";
+const DM_PIXEL_ID = "1532129598877908";
 const API_VERSION = process.env.META_API_VERSION || "v23.0";
 const ALLOWED = ["PageView", "Lead"];
 const crypto = require("crypto");
