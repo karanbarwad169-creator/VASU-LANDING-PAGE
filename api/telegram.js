@@ -45,7 +45,7 @@ async function trackJoin(r) {
   }
 }
 
-const DM_PIXEL_ID = "1532129598877908";
+const DM_PIXEL_ID = "1953316369356538";
 
 // Telegram Business: @Onlysureshot01 ko aaye DM me landing page ka code (#ABCDE) mile to Meta ko "Contact" bhejta hai.
 // Bot kuch reply nahi karta, message ka text log nahi hota.
