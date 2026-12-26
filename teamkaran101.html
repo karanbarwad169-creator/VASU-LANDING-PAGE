@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07080f">
+<title>Message me on Telegram</title>
+<style>
+  :root { --red:#ff2b3d; --deep:#b80f1e; --ink:#07080f; --mute:#9aa0b4; --tg:#29a9ea; }
+  * { box-sizing:border-box; margin:0; }
+  body {
+    min-height:100vh; min-height:100svh; display:grid; grid-template-columns:minmax(0,440px); place-content:center;
+    padding:24px 16px; color:#fff; overflow-x:hidden;
+    font-family:Inter,Roboto,"Segoe UI",system-ui,sans-serif;
+    background:radial-gradient(circle at 50% 30%, #3a0a15 0%, #160710 42%, var(--ink) 78%) fixed var(--ink);
+  }
+  canvas { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; }
+
+  .card {
+    position:relative; width:100%; max-width:440px; padding:34px 22px 28px; border-radius:34px;
+    text-align:center; border:1.5px solid transparent;
+    background:
+      linear-gradient(180deg, rgba(27,13,25,.95), rgba(11,13,25,.95)) padding-box,
+      linear-gradient(145deg, var(--red), rgba(255,255,255,.12) 45%, var(--deep)) border-box;
+    box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 70px rgba(255,43,61,.16);
+    animation:rise .7s cubic-bezier(.2,.9,.3,1) both;
+  }
+  .badge, .chip {
+    display:inline-flex; align-items:center; gap:7px; border-radius:99px;
+    background:rgba(255,255,255,.07); white-space:nowrap;
+  }
+  .badge { padding:8px 16px; font-size:14px; color:#c3c8d8; }
+  .badge svg { width:15px; color:var(--tg); }
+
+  .avatar { position:relative; width:142px; height:142px; margin:20px auto 18px; }
+  .ring {
+    position:absolute; inset:0; border-radius:50%;
+    background:conic-gradient(var(--red), #ff98a1, var(--deep), var(--red));
+    box-shadow:0 0 38px rgba(255,43,61,.5); animation:spin 6s linear infinite;
+  }
+  .face {
+    position:absolute; inset:6px; border-radius:50%; overflow:hidden; border:5px solid #0d0c17;
+    display:grid; place-items:center; font-size:56px; font-weight:900;
+    background:radial-gradient(circle at 35% 25%, #55202c, #14101c 75%);
+  }
+  .face img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .tg {
+    position:absolute; right:0; bottom:4px; width:40px; height:40px; border-radius:50%;
+    display:grid; place-items:center; background:var(--tg); border:4px solid #0d0c17;
+  }
+  .tg svg { width:19px; }
+
+  h1 { font:900 36px/1.15 Georgia,"Times New Roman",serif; font-variant-numeric:lining-nums; overflow-wrap:anywhere; }
+  .handle {
+    display:inline-block; margin-top:14px; padding:8px 16px; border-radius:99px; cursor:pointer;
+    font-family:inherit; font-size:15px; font-weight:600; color:#a9f5c2;
+    background:rgba(34,197,94,.13); border:1px solid rgba(74,222,128,.35);
+  }
+  .chips { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin:22px -10px 26px; }
+  .chip { padding:9px 11px; font-size:13px; font-weight:500; }
+  .chip svg { width:15px; }
+
+  .cta {
+    position:relative; display:flex; align-items:center; gap:14px; padding:13px; border-radius:24px;
+    color:#fff; text-align:left; text-decoration:none; overflow:hidden;
+    background:linear-gradient(110deg, #ff3445, #ee1f33 50%, var(--deep));
+    border:1px solid rgba(255,255,255,.28);
+    animation:pulse 2s ease-out infinite; transition:transform .15s;
+  }
+  .cta:active { transform:scale(.97); }
+  .cta::after {
+    content:""; position:absolute; top:0; bottom:0; left:0; width:45%;
+    background:linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent);
+    animation:shine 3s ease-in-out infinite;
+  }
+  .cta .ico { flex:none; width:58px; height:58px; border-radius:16px; display:grid; place-items:center; background:rgba(255,255,255,.2); }
+  .cta .ico svg { width:29px; }
+  .cta b { flex:1; font-size:clamp(15px,5.2vw,22px); line-height:1.16; font-weight:900; }
+  .cta .go { flex:none; width:42px; height:42px; border-radius:50%; display:grid; place-items:center; background:#fff; color:var(--red); }
+  .cta .go svg { width:20px; animation:nudge 1.2s ease-in-out infinite; }
+
+  .steps { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; margin-top:26px; font-size:14.5px; color:var(--mute); }
+  .steps strong { color:#fff; }
+  .steps i { width:25px; height:25px; border-radius:50%; display:grid; place-items:center; font-style:normal; font-size:13px; font-weight:700; color:#fff; background:var(--red); }
+  .step { display:inline-flex; align-items:center; gap:7px; }
+  .count { margin-top:18px; font-size:14px; color:var(--mute); }
+  .count b { color:#fff; font-size:16px; }
+  .foot { margin-top:20px; font-size:11.5px; line-height:1.5; color:var(--mute); }
+  :focus-visible { outline:3px solid #fff; outline-offset:4px; }
+
+  @keyframes rise { from { opacity:0; transform:translateY(36px) scale(.96); } }
+  @keyframes spin { to { transform:rotate(1turn); } }
+  @keyframes pulse {
+    0% { box-shadow:0 12px 36px rgba(255,43,61,.4), 0 0 0 0 rgba(255,43,61,.6); }
+    100% { box-shadow:0 12px 36px rgba(255,43,61,.4), 0 0 0 16px rgba(255,43,61,0); }
+  }
+  @keyframes shine { 0%,45% { transform:translateX(-120%); } 100% { transform:translateX(340%); } }
+  @keyframes nudge { 50% { transform:translateX(4px); } }
+  @media (prefers-reduced-motion:reduce) { *, *::after { animation:none !important; } .cta::after { display:none; } }
+</style>
+
+<script>
+  /* ===== EDIT ONLY THIS PART ===== */
+  const CONFIG = {
+    name: "TEAMKARAN101",            // name shown on the page
+    telegram: "Teamkaran101",        // Telegram username, without @
+    photo: "data:image/webp;base64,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", // profile photo
+    message: "करण भाई हेल्प मी",      // ready-typed Telegram message
+    redirectSeconds: 3,              // opens Telegram by itself after this many seconds; 0 = off
+    pixel: "1464156232103456"        // Meta Pixel
+  };
+  /* =============================== */
+</script>
+
+<!-- Meta Pixel -->
+<script>
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
+(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', CONFIG.pixel);
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1464156232103456&ev=PageView&noscript=1"></noscript>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="plane" viewBox="0 0 24 24"><path fill="currentColor" d="M21.9 3.3 18.7 19.6c-.2 1.1-.9 1.4-1.8.9l-5-3.7-2.4 2.3c-.3.3-.5.5-1 .5l.4-5.1 9.2-8.3c.4-.4-.1-.6-.6-.2L6.100 13.200 1.200 11.600c-1.100-.300-1.100-1.100.200-1.600l19-7.300c.9-.3 1.700.2 1.500.6z"/></symbol>
+</svg>
+
+<main class="card">
+  <div class="badge"><svg viewBox="0 0 24 24"><use href="#plane"/></svg>Chat on Telegram</div>
+
+  <div class="avatar">
+    <div class="ring"></div>
+    <div class="face"><span id="initial"></span><img id="photo" alt="" hidden></div>
+    <div class="tg"><svg viewBox="0 0 24 24"><use href="#plane"/></svg></div>
+  </div>
+
+  <h1 id="name"></h1>
+  <button class="handle" id="handle" type="button" aria-live="polite" title="Copy username"></button>
+
+  <div class="chips">
+    <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8.500 8.500 0 0 1-12.500 7.500L3 21l1.500-5.500A8.500 8.500 0 1 1 21 12z"/></svg>Direct Chat</span>
+    <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.500-6 8-6s8 2 8 6"/></svg>1-to-1</span>
+    <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>No Joining</span>
+  </div>
+
+  <a class="cta" id="cta" rel="noopener">
+    <span class="ico"><svg viewBox="0 0 24 24"><use href="#plane"/></svg></span>
+    <b>MESSAGE ON TELEGRAM</b>
+    <span class="go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M13 5l7 7-7 7"/></svg></span>
+  </a>
+
+  <div class="steps">
+    <span class="step"><i>1</i><span>Tap <strong>Message</strong></span></span>
+    <span aria-hidden="true">→</span>
+    <span class="step"><i>2</i><span>Tap <strong>Send</strong></span></span>
+  </div>
+  <p class="count" id="count" hidden>Opening Telegram in <b id="sec"></b> seconds…</p>
+  <p class="foot">Trading education only. No recovery or profit guarantee.</p>
+</main>
+
+<script>
+  const $ = id => document.getElementById(id);
+  $("name").textContent = CONFIG.name;
+  // Shrink long names to fit on one line
+  function fitName() {
+    const h = $("name"); h.style.whiteSpace = "nowrap";
+    let s = 36; h.style.fontSize = s + "px";
+    while (h.scrollWidth > h.clientWidth && s > 20) h.style.fontSize = --s + "px";
+    if (h.scrollWidth > h.clientWidth) h.style.whiteSpace = "";
+  }
+  fitName(); addEventListener("resize", fitName);
+  $("initial").textContent = CONFIG.name.trim().charAt(0);
+
+  const LINK = "https://t.me/" + CONFIG.telegram + "?text=" + encodeURIComponent(CONFIG.message);
+  $("cta").href = LINK;
+  let sent = false, timer = 0;
+  // Contact is counted only for a real tap, never for the auto-redirect
+  function openChat(tapped) {
+    clearInterval(timer); $("count").hidden = true;
+    if (tapped && !sent) { sent = true; fbq("track", "Contact"); }
+    setTimeout(() => { location.href = LINK; }, tapped ? 500 : 0); // lets the event leave first
+  }
+  $("cta").onclick = e => { e.preventDefault(); openChat(true); };
+
+  // Auto-redirect countdown
+  let left = CONFIG.redirectSeconds;
+  if (left > 0) {
+    $("sec").textContent = left; $("count").hidden = false;
+    timer = setInterval(() => { $("sec").textContent = --left; if (left <= 0) openChat(false); }, 1000);
+  }
+
+  const handle = $("handle"), label = "@" + CONFIG.telegram;
+  handle.textContent = label;
+  handle.onclick = async () => {
+    try { await navigator.clipboard.writeText(label); handle.textContent = "Username copied ✓"; }
+    catch { handle.textContent = label; return; }
+    setTimeout(() => handle.textContent = label, 1500);
+  };
+
+  // Without a photo file, the initial stays visible.
+  const photo = $("photo");
+  photo.onload = () => photo.hidden = false;
+  photo.src = CONFIG.photo;
+
+  // Warp-speed streaks
+  const cv = $("bg"), cx = cv.getContext("2d");
+  const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let W, H, R, last = 0;
+  const make = d => ({ a: Math.random() * Math.PI * 2, d, v: .25 + Math.random() * .5, red: Math.random() < .75 });
+  const stars = Array.from({ length: 90 }, () => make(Math.random()));
+  function size() {
+    const k = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight; R = Math.hypot(W, H) / 2;
+    cv.width = W * k; cv.height = H * k; cx.setTransform(k, 0, 0, k, 0, 0);
+    if (still) draw(0);
+  }
+  function draw(dt) {
+    cx.clearRect(0, 0, W, H); cx.lineCap = "round";
+    for (const s of stars) {
+      s.d += s.v * (.15 + s.d) * dt;
+      if (s.d > 1.1) Object.assign(s, make(.08));
+      const r1 = s.d * R, r2 = r1 + 4 + s.d * s.d * 60, c = Math.cos(s.a), n = Math.sin(s.a);
+      cx.globalAlpha = Math.min(1, s.d * 1.1);
+      cx.strokeStyle = s.red ? "#ff3548" : "#fff";
+      cx.lineWidth = .6 + s.d * 1.8;
+      cx.beginPath(); cx.moveTo(W/2 + c*r1, H/2 + n*r1); cx.lineTo(W/2 + c*r2, H/2 + n*r2); cx.stroke();
+    }
+  }
+  function loop(t) { draw(Math.min((t - last) / 1000, .05)); last = t; requestAnimationFrame(loop); }
+  addEventListener("resize", size); size();
+  if (!still) requestAnimationFrame(loop);
+</script>
+</body>
+</html>
