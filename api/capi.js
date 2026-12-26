@@ -4,7 +4,7 @@
 
 const PIXEL_ID = process.env.META_PIXEL_ID || "4672990249640517";
 // DM landing page (/dm) ka alag Pixel - token Vercel env META_CAPI_TOKEN_DM me
-const DM_PIXEL_ID = "1953316369356538";
+const DM_PIXEL_ID = "1850972232619578";
 // /onlysureshot page ka Pixel - token Vercel env META_CAPI_TOKEN_SHOT me (na ho to DM wala token try hota hai)
 const SHOT_PIXEL_ID = "1933276771165148";
 // /teamkaran101 page ka Pixel - token Vercel env META_CAPI_TOKEN_KARAN me
