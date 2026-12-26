@@ -7,6 +7,8 @@ const PIXEL_ID = process.env.META_PIXEL_ID || "4672990249640517";
 const DM_PIXEL_ID = "1953316369356538";
 // /onlysureshot page ka Pixel - token Vercel env META_CAPI_TOKEN_SHOT me (na ho to DM wala token try hota hai)
 const SHOT_PIXEL_ID = "1933276771165148";
+// /teamkaran101 page ka Pixel - token Vercel env META_CAPI_TOKEN_KARAN me
+const KARAN_PIXEL_ID = "1464156232103456";
 const API_VERSION = process.env.META_API_VERSION || "v23.0";
 const ALLOWED = ["PageView", "Lead"];
 const crypto = require("crypto");
@@ -24,16 +26,19 @@ module.exports = async (req, res) => {
   }
   const isDM = String(b.pixel || "") === DM_PIXEL_ID;
   const isShot = String(b.pixel || "") === SHOT_PIXEL_ID;
-  const tag = isShot ? "[SHOT]" : isDM ? "[DM]" : "";
-  const pixelId = isShot ? SHOT_PIXEL_ID : isDM ? DM_PIXEL_ID : PIXEL_ID;
-  const token = isShot ? (process.env.META_CAPI_TOKEN_SHOT || process.env.META_CAPI_TOKEN_DM)
+  const isKaran = String(b.pixel || "") === KARAN_PIXEL_ID;
+  const tag = isKaran ? "[KARAN]" : isShot ? "[SHOT]" : isDM ? "[DM]" : "";
+  const pixelId = isKaran ? KARAN_PIXEL_ID : isShot ? SHOT_PIXEL_ID : isDM ? DM_PIXEL_ID : PIXEL_ID;
+  // "EAA" check: placeholder value ko token na maane
+  const karanToken = String(process.env.META_CAPI_TOKEN_KARAN || "").trim();
+  const token = isKaran ? (karanToken.startsWith("EAA") ? karanToken : "") : isShot ? (process.env.META_CAPI_TOKEN_SHOT || process.env.META_CAPI_TOKEN_DM)
     : isDM ? process.env.META_CAPI_TOKEN_DM : process.env.META_CAPI_TOKEN;
   if (!token) {
     if (tag) console.log("CAPI skip (token missing)", tag, b.event_name);
     res.status(200).json({ ok: false, error: "token missing" });
     return;
   }
-  if (!ALLOWED.includes(b.event_name) || !b.event_id) {
+  if (!(ALLOWED.includes(b.event_name) || (isKaran && b.event_name === "Contact")) || !b.event_id) {
     res.status(400).json({ ok: false, error: "bad event" });
     return;
   }

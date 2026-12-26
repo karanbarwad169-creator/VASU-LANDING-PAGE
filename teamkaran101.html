@@ -119,7 +119,21 @@ n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.p
 n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
 (window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
 fbq('init', CONFIG.pixel);
-fbq('track', 'PageView');
+// Sends each event from the browser and from the server with one shared ID, so Meta counts it once
+function track(name) {
+  const ck = n => { const m = document.cookie.match('(?:^|; )' + n + '=([^;]*)'); return m ? decodeURIComponent(m[1]) : ''; };
+  const click = new URLSearchParams(location.search).get('fbclid');
+  const id = name + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+  try { fbq('track', name, {}, { eventID: id }); } catch (e) {}
+  try {
+    fetch('/api/capi', {
+      method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify({ pixel: CONFIG.pixel, event_name: name, event_id: id, url: location.href,
+        fbp: ck('_fbp'), fbc: ck('_fbc') || (click ? 'fb.1.' + Date.now() + '.' + click : '') })
+    }).catch(() => {});
+  } catch (e) {}
+}
+track('PageView');
 </script>
 <noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1464156232103456&ev=PageView&noscript=1"></noscript>
 </head>
@@ -182,7 +196,7 @@ fbq('track', 'PageView');
   // Contact is counted only for a real tap, never for the auto-redirect
   function openChat(tapped) {
     clearInterval(timer); $("count").hidden = true;
-    if (tapped && !sent) { sent = true; fbq("track", "Contact"); }
+    if (tapped && !sent) { sent = true; track("Contact"); }
     setTimeout(() => { location.href = LINK; }, tapped ? 500 : 0); // lets the event leave first
   }
   $("cta").onclick = e => { e.preventDefault(); openChat(true); };
