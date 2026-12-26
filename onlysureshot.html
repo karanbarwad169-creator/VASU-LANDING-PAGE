@@ -104,7 +104,7 @@
     telegram: "Onlysureshot01",      // Telegram username, without @
     photo: "/onlysureshot.jpg",             // put your photo beside this file with this name
     message: "Vasu bhai kaafi jyada loss ho chuka hai, help me to recover 🙏", // ready-typed Telegram message
-    pixel: "1953316369356538",       // Meta Pixel (same as the old DM page)
+    pixels: ["1933276771165148", "1953316369356538"], // Meta Pixels: this page's own, then the shared DM Pixel
     capi: "/api/capi"                // tracking server in this project
   };
   /* =============================== */
@@ -123,29 +123,29 @@ n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0
     var id = new URLSearchParams(location.search).get('fbclid');
     return id ? 'fb.1.' + Date.now() + '.' + id : '';
   }
-  // 5-character code per visitor; the Telegram bot reads it from "(Ref: XXXXX)"
-  var code = ck('wb_dmc');
-  if (!/^[A-Z2-9]{5}$/.test(code)) {
+  // 6-character code per visitor (the /dm page uses 5, so the bot can tell them apart); the Telegram bot reads it from "(Ref: XXXXX)"
+  var code = ck('wb_osc');
+  if (!/^[A-Z2-9]{6}$/.test(code)) {
     var A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; code = '';
-    for (var i = 0; i < 5; i++) code += A.charAt(Math.floor(Math.random() * A.length));
-    try { document.cookie = 'wb_dmc=' + code + ';path=/;max-age=2592000;SameSite=Lax'; } catch (e) {}
+    for (var i = 0; i < 6; i++) code += A.charAt(Math.floor(Math.random() * A.length));
+    try { document.cookie = 'wb_osc=' + code + ';path=/;max-age=2592000;SameSite=Lax'; } catch (e) {}
   }
   window.wbCode = code;
-  fbq('init', CONFIG.pixel, { external_id: 'dm' + code });
+  CONFIG.pixels.forEach(function (p) { fbq('init', p, { external_id: 'dm' + code }); });
   window.wbTrack = function (name) {
     var id = name + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
     try { fbq('track', name, {}, { eventID: id }); } catch (e) {}
-    // text/plain + no-cors: the tracking server is on another domain
-    try {
+    CONFIG.pixels.forEach(function (p) { try {
       fetch(CONFIG.capi, {
         method: 'POST', mode: 'no-cors', keepalive: true, headers: { 'Content-Type': 'text/plain' },
-        body: JSON.stringify({ pixel: CONFIG.pixel, event_name: name, event_id: id, url: location.href, fbp: ck('_fbp'), fbc: fbc(), vid: 'dm' + code })
+        body: JSON.stringify({ pixel: p, event_name: name, event_id: id, url: location.href, fbp: ck('_fbp'), fbc: fbc(), vid: 'dm' + code })
       }).catch(function () {});
-    } catch (e) {}
+    } catch (e) {} });
   };
   wbTrack('PageView');
 })();
 </script>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1933276771165148&ev=PageView&noscript=1"></noscript>
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>

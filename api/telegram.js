@@ -46,21 +46,33 @@ async function trackJoin(r) {
 }
 
 const DM_PIXEL_ID = "1953316369356538";
+const SHOT_PIXEL_ID = "1933276771165148";
 
 // Telegram Business: @Onlysureshot01 ko aaye DM me landing page ka code (#ABCDE) mile to Meta ko "Contact" bhejta hai.
 // Bot kuch reply nahi karta, message ka text log nahi hota.
 async function trackDM(m) {
   try {
     const txt = String(m.text || m.caption || "");
-    const mm = txt.match(/(?:#|\bRef\s*[:\-]?\s*)([A-Za-z2-9]{5})(?![A-Za-z0-9])/i);
+    // /onlysureshot page ka code 6 akshar ka hai, /dm page ka 5 akshar ka
+    const shot = txt.match(/\bRef\s*[:\-]?\s*([A-Z2-9]{6})(?![A-Za-z0-9])/);
+    const mm = shot || txt.match(/(?:#|\bRef\s*[:\-]?\s*)([A-Za-z2-9]{5})(?![A-Za-z0-9])/i);
     if (!mm) return;
     const code = mm[1].toUpperCase();
-    if (!/^[A-Z2-9]{5}$/.test(code)) return;
-    const token = process.env.META_CAPI_TOKEN_DM;
-    if (!token) { console.log("DMMSG matched", code, "but META_CAPI_TOKEN_DM missing"); return; }
-    // DM page par visitor ki id "dm"+code hai (external_id) - wahi yahan bhejte hain, storage ki zarurat nahi
-    const out = await store.sendCapi("Contact", "dm_" + code, { vid: "dm" + code, url: "https://wasu-bhai-landing.vercel.app/dm" }, { pixel: DM_PIXEL_ID, token });
-    console.log("DMMSG tracked", code, "capi:", out.ok ? "ok" : JSON.stringify(out.result));
+    if (!/^[A-Z2-9]{5,6}$/.test(code)) return;
+    const dmToken = process.env.META_CAPI_TOKEN_DM;
+    const url = "https://wasu-bhai-landing.vercel.app/" + (shot ? "onlysureshot" : "dm");
+    const targets = [{ tag: "[DM]", pixel: DM_PIXEL_ID, token: dmToken }];
+    if (shot) targets.push({ tag: "[SHOT]", pixel: SHOT_PIXEL_ID, token: process.env.META_CAPI_TOKEN_SHOT || dmToken });
+    // Page par visitor ki id "dm"+code hai (external_id) - wahi yahan bhejte hain, storage ki zarurat nahi
+    await Promise.all(targets.map(async (t) => {
+      if (!t.token) { console.log("DMMSG matched", t.tag, code, "but token missing"); return; }
+      try {
+        const out = await store.sendCapi("Contact", "dm_" + code, { vid: "dm" + code, url }, { pixel: t.pixel, token: t.token });
+        console.log("DMMSG tracked", t.tag, code, "capi:", out.ok ? "ok" : JSON.stringify(out.result));
+      } catch (e) {
+        console.error("trackDM error", t.tag, e && e.message);
+      }
+    }));
   } catch (e) {
     console.error("trackDM error", e && e.message);
   }

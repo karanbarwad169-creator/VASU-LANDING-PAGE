@@ -5,6 +5,8 @@
 const PIXEL_ID = process.env.META_PIXEL_ID || "4672990249640517";
 // DM landing page (/dm) ka alag Pixel - token Vercel env META_CAPI_TOKEN_DM me
 const DM_PIXEL_ID = "1953316369356538";
+// /onlysureshot page ka Pixel - token Vercel env META_CAPI_TOKEN_SHOT me (na ho to DM wala token try hota hai)
+const SHOT_PIXEL_ID = "1933276771165148";
 const API_VERSION = process.env.META_API_VERSION || "v23.0";
 const ALLOWED = ["PageView", "Lead"];
 const crypto = require("crypto");
@@ -21,10 +23,13 @@ module.exports = async (req, res) => {
     try { b = JSON.parse(b); } catch (e) { b = {}; }
   }
   const isDM = String(b.pixel || "") === DM_PIXEL_ID;
-  const pixelId = isDM ? DM_PIXEL_ID : PIXEL_ID;
-  const token = isDM ? process.env.META_CAPI_TOKEN_DM : process.env.META_CAPI_TOKEN;
+  const isShot = String(b.pixel || "") === SHOT_PIXEL_ID;
+  const tag = isShot ? "[SHOT]" : isDM ? "[DM]" : "";
+  const pixelId = isShot ? SHOT_PIXEL_ID : isDM ? DM_PIXEL_ID : PIXEL_ID;
+  const token = isShot ? (process.env.META_CAPI_TOKEN_SHOT || process.env.META_CAPI_TOKEN_DM)
+    : isDM ? process.env.META_CAPI_TOKEN_DM : process.env.META_CAPI_TOKEN;
   if (!token) {
-    if (isDM) console.log("CAPI skip (DM pixel token missing)", b.event_name);
+    if (tag) console.log("CAPI skip (token missing)", tag, b.event_name);
     res.status(200).json({ ok: false, error: "token missing" });
     return;
   }
@@ -61,8 +66,8 @@ module.exports = async (req, res) => {
       body: JSON.stringify(payload),
     });
     const j = await r.json();
-    if (!r.ok) console.error("CAPI error", isDM ? "[DM]" : "", b.event_name, JSON.stringify(j));
-    else console.log("CAPI ok", isDM ? "[DM]" : "", b.event_name, "keys:", Object.keys(user_data).join(","), "received:", j.events_received, "mode:", payload.test_event_code ? "TEST " + payload.test_event_code : "LIVE", "trace:", j.fbtrace_id);
+    if (!r.ok) console.error("CAPI error", tag, b.event_name, JSON.stringify(j));
+    else console.log("CAPI ok", tag, b.event_name, "keys:", Object.keys(user_data).join(","), "received:", j.events_received, "mode:", payload.test_event_code ? "TEST " + payload.test_event_code : "LIVE", "trace:", j.fbtrace_id);
     res.status(200).json({ ok: r.ok, result: j });
   } catch (err) {
     console.error(err);
