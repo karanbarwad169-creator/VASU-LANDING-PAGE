@@ -83,6 +83,8 @@
   .steps strong { color:#fff; }
   .steps i { width:25px; height:25px; border-radius:50%; display:grid; place-items:center; font-style:normal; font-size:13px; font-weight:700; color:#fff; background:var(--red); }
   .step { display:inline-flex; align-items:center; gap:7px; }
+  .count { margin-top:18px; font-size:14px; color:var(--mute); }
+  .count b { color:#fff; font-size:16px; }
   .foot { margin-top:20px; font-size:11.5px; line-height:1.5; color:var(--mute); }
   :focus-visible { outline:3px solid #fff; outline-offset:4px; }
 
@@ -104,6 +106,7 @@
     telegram: "Onlysureshot01",      // Telegram username, without @
     photo: "/onlysureshot.jpg",             // put your photo beside this file with this name
     message: "Vasu bhai kaafi jyada loss ho chuka hai, help me to recover 🙏", // ready-typed Telegram message
+    redirectSeconds: 3,              // opens Telegram by itself after this many seconds; 0 = off
     pixels: ["1933276771165148", "1953316369356538"], // Meta Pixels: this page's own, then the shared DM Pixel
     capi: "/api/capi"                // tracking server in this project
   };
@@ -183,6 +186,7 @@ n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0
     <span aria-hidden="true">→</span>
     <span class="step"><i>2</i><span>Press <strong>Send</strong></span></span>
   </div>
+  <p class="count" id="count" hidden>Opening Telegram in <b id="sec"></b> seconds…</p>
   <p class="foot">Trading involves risk. Content is for education only, not financial advice.</p>
 </main>
 
@@ -203,12 +207,20 @@ n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0
   const LINK = "https://t.me/" + CONFIG.telegram + "?text=" +
     encodeURIComponent(CONFIG.message + " (Ref: " + window.wbCode + ")");
   $("cta").href = LINK;
-  let leadSent = false;
-  $("cta").onclick = e => {
-    e.preventDefault();
+  let leadSent = false, timer = 0;
+  function openChat() {
+    clearInterval(timer); $("count").hidden = true;
     if (!leadSent) { leadSent = true; wbTrack("Lead"); }
     setTimeout(() => { location.href = LINK; }, 500); // lets the Lead event leave first
-  };
+  }
+  $("cta").onclick = e => { e.preventDefault(); openChat(); };
+
+  // Auto-redirect countdown
+  let left = CONFIG.redirectSeconds;
+  if (left > 0) {
+    $("sec").textContent = left; $("count").hidden = false;
+    timer = setInterval(() => { $("sec").textContent = --left; if (left <= 0) openChat(); }, 1000);
+  }
 
   const handle = $("handle"), label = "@" + CONFIG.telegram;
   handle.textContent = label;
