@@ -118,7 +118,14 @@
 n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
 n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}
 (window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-fbq('init', CONFIG.pixel);
+// 7-character code per visitor; the Telegram bot reads it from "(Ref: XXXXXXX)" and sends Lead for a real message
+let refCode = (document.cookie.match(/(?:^|; )tk_ref=([A-Z2-9]{7})(?:;|$)/) || [])[1];
+if (!refCode) {
+  const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  refCode = Array.from({ length: 7 }, () => A[Math.floor(Math.random() * A.length)]).join('');
+  try { document.cookie = 'tk_ref=' + refCode + ';path=/;max-age=2592000;SameSite=Lax'; } catch (e) {}
+}
+fbq('init', CONFIG.pixel, { external_id: 'k' + refCode });
 // Sends each event from the browser and from the server with one shared ID, so Meta counts it once
 function track(name) {
   const ck = n => { const m = document.cookie.match('(?:^|; )' + n + '=([^;]*)'); return m ? decodeURIComponent(m[1]) : ''; };
@@ -128,7 +135,7 @@ function track(name) {
   try {
     fetch('/api/capi', {
       method: 'POST', keepalive: true, headers: { 'Content-Type': 'text/plain' },
-      body: JSON.stringify({ pixel: CONFIG.pixel, event_name: name, event_id: id, url: location.href,
+      body: JSON.stringify({ pixel: CONFIG.pixel, event_name: name, event_id: id, url: location.href, vid: 'k' + refCode,
         fbp: ck('_fbp'), fbc: ck('_fbc') || (click ? 'fb.1.' + Date.now() + '.' + click : '') })
     }).catch(() => {});
   } catch (e) {}
@@ -190,7 +197,7 @@ track('PageView');
   fitName(); addEventListener("resize", fitName);
   $("initial").textContent = CONFIG.name.trim().charAt(0);
 
-  const LINK = "https://t.me/" + CONFIG.telegram + "?text=" + encodeURIComponent(CONFIG.message);
+  const LINK = "https://t.me/" + CONFIG.telegram + "?text=" + encodeURIComponent(CONFIG.message + " (Ref: " + refCode + ")");
   $("cta").href = LINK;
   let sent = false, timer = 0;
   // Contact is counted only for a real tap, never for the auto-redirect
