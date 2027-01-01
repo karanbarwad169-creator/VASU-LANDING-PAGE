@@ -1,10 +1,10 @@
-// @Teamkaran101 ko aaye asli message par Meta ko "Lead" bhejta hai (Pixel 1464156232103456).
+// @Teamkaran101 ko aaye asli message par Meta ko "Lead" bhejta hai (Pixel 30059942133599804).
 // Bot kuch reply nahi karta aur message ka text log/save nahi hota.
 // Vercel env: BOT_TOKEN_KARAN (@Karanbhai_support_bot), META_CAPI_TOKEN_KARAN
 const crypto = require("crypto");
 const store = require("../lib/store");
 
-const PIXEL_ID = "1464156232103456";
+const PIXEL_ID = "30059942133599804";
 const PAGE_URL = "https://wasu-bhai-landing.vercel.app/teamkaran101";
 const HOOK_URL = "https://wasu-bhai-landing.vercel.app/api/karan-bot";
 
